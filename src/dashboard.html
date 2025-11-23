@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="output.css">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+
+<body class="bg-gray-100 text-black">
+
+    <div class="flex">
+
+        <div class="sidebar min-w-60 py-5 pl-5 sticky bg-white shadow h-screen sticky top-0">
+            <div class="logo pb-10">
+                <h2 class="text-3xl font-bold">Zentro.</h2>
+            </div>
+
+            <ul class="flex flex-col gap-4 text-lg">
+                <li><a href="#" class="hover:text-blue-600" id="user-name">Dashboard</a></li>
+                <li><a href="#" class="hover:text-blue-600">Meta AI</a></li>
+                <li><a href="#" class="hover:text-blue-600">Friends</a></li>
+                <li><a href="#" class="hover:text-blue-600">Memories</a></li>
+                <li><a href="#" class="hover:text-blue-600">Saved</a></li>
+                <li><a href="#" class="hover:text-blue-600">Groups</a></li>
+                <li><a href="#" class="hover:text-blue-600">Reels</a></li>
+                <li><a href="#" class="hover:text-blue-600">Marketplace</a></li>
+                <li><a href="#" class="hover:text-blue-600">Feeds</a></li>
+                <li><a href="#" class="hover:text-blue-600">Events</a></li>
+                <li><a href="profile-settings.html" class="hover:text-blue-600">Setting</a></li>
+                <li><a href="#" class="hover:text-blue-600">Help & Support</a></li>
+            </ul>
+        </div>
+
+        <div class="main w-full px-10">
+
+            <nav class="flex justify-between items-center px-5 py-3 bg-white border shadow mt-5 rounded-lg">
+                <h2 id="welcomeUser" class="text-2xl font-bold">Welcome</h2>
+
+                <div class="input flex items-center">
+                    <input type="text" placeholder="Search..."
+                        class="w-64 py-2 pl-3 mr-2 rounded-lg border border-gray-400">
+                </div>
+            </nav>
+
+            <section class="mt-10">
+
+                <h2 class="text-2xl font-bold mb-4">Create a Post</h2>
+
+                <div class="bg-white p-5 rounded-xl shadow flex flex-col gap-3">
+
+                    <input id="postInput" type="text" placeholder="Write something..."
+                        class="w-full border p-3 rounded-md">
+
+                    <input id="postImage" type="file" accept="image/*"
+                        class="w-full border p-3 rounded-md bg-white">
+
+                    <button onclick="savePost()" class="bg-blue-600 text-white px-5 py-2 rounded-md text-lg">
+                        Post
+                    </button>
+                </div>
+
+                <h2 class="text-2xl font-bold mt-10 mb-4">Your Feed</h2>
+
+                <div id="feed" class="flex flex-col gap-6 mb-10"></div>
+
+            </section>
+        </div>
+
+    </div>
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const user = JSON.parse(localStorage.getItem("loggedInUser"));
+
+            if (!user) {
+                window.location.href = "index.html";
+                return;
+            }
+
+            document.getElementById("welcomeUser").innerText = `Welcome, ${user.name}`;
+            document.getElementById("user-name").innerText = `${user.name}`;
+
+            loadPosts();
+        });
+
+
+        function savePost() {
+            const input = document.getElementById("postInput");
+            const imageInput = document.getElementById("postImage");
+            const user = JSON.parse(localStorage.getItem("loggedInUser"));
+
+            let text = input.value.trim();
+            let imageFile = imageInput.files[0];
+
+            if (text === "" && !imageFile) {
+                alert("Write something or upload an image");
+                return;
+            }
+
+            let posts = JSON.parse(localStorage.getItem("posts")) || [];
+
+            if (imageFile) {
+                let reader = new FileReader();
+                reader.onload = () => {
+                    const newPost = {
+                        id: Date.now(),
+                        content: text,
+                        image: reader.result,
+                        username: user.name,
+                        likes: 0
+                    };
+
+                    posts.unshift(newPost);
+                    localStorage.setItem("posts", JSON.stringify(posts));
+
+                    input.value = "";
+                    imageInput.value = "";
+                    loadPosts();
+                };
+
+                reader.readAsDataURL(imageFile);
+            } else {
+                const newPost = {
+                    id: Date.now(),
+                    content: text,
+                    image: null,
+                    username: user.name,
+                    likes: 0
+                };
+
+                posts.unshift(newPost);
+                localStorage.setItem("posts", JSON.stringify(posts));
+                input.value = "";
+                loadPosts();
+            }
+        }
+
+        function loadPosts() {
+            let posts = JSON.parse(localStorage.getItem("posts")) || [];
+            const feed = document.getElementById("feed");
+            feed.innerHTML = "";
+
+            posts.forEach(post => {
+                feed.innerHTML += `
+                <div class="bg-white rounded-xl shadow p-5">
+
+                    <div class="flex items-center gap-3 mb-3">
+                        <img src="https://i.pravatar.cc/50" class="w-12 h-12 rounded-full border" />
+                        <div>
+                            <h3 class="font-bold text-lg">${post.username}</h3>
+                            <p class="text-sm text-gray-500">${new Date(post.id).toLocaleString()}</p>
+                        </div>
+                    </div>
+
+                    <p class="text-black mb-4 text-[17px]">${post.content}</p>
+
+                    ${post.image 
+                        ? `<img src="${post.image}" class="rounded-lg mb-4 w-full max-h-[400px] object-cover shadow">`
+                        : ""
+                    }
+
+                    <div class="border-t pt-3 flex justify-between text-gray-600 font-medium">
+
+                        <button onclick="likePost(${post.id})" class="hover:text-blue-600">
+                            ❤️ Like (${post.likes})
+                        </button>
+
+                        <button class="hover:text-blue-600">
+                            💬 Comment
+                        </button>
+
+                        <button class="hover:text-blue-600">
+                            ↪️ Share
+                        </button>
+
+                    </div>
+
+                </div>
+                `;
+            });
+        }
+
+        /* -------------------- LIKE POST -------------------- */
+        function likePost(id) {
+            let posts = JSON.parse(localStorage.getItem("posts")) || [];
+
+            posts = posts.map(p => {
+                if (p.id === id) p.likes++;
+                return p;
+            });
+
+            localStorage.setItem("posts", JSON.stringify(posts));
+            loadPosts();
+        }
+    </script>
+
+</body>
+
+</html>

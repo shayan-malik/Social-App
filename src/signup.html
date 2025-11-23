@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signup</title>
+    <link rel="stylesheet" href="output.css">
+    <link rel="shortcut icon" href="images/security-system.png" type="image/x-icon">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+
+<body class="text-white">
+
+    <section class="flex justify-center pt-15">
+        <div class="login bg-black w-100 h-115 rounded-2xl">
+            <h2 class="text-3xl font-medium text-blue-500 text-center py-10">Create Your Account</h2>
+
+            <div class="input flex flex-col items-center">
+
+                <input id="name" type="text" placeholder="Name" required 
+                class="bg-white text-black rounded-lg h-12 w-80 mb-5 pl-3">
+
+                <input id="email" type="email" placeholder="Email" required 
+                class="bg-white text-black rounded-lg h-12 w-80 mb-5 pl-3">
+
+                <input id="password" type="password" placeholder="Password" required 
+                class="bg-white text-black rounded-lg h-12 w-80 mb-5 pl-3">
+
+                <button onclick="signup()" 
+                    class="bg-blue-500 w-80 h-10 rounded-lg text-white font-medium hover:bg-white hover:text-blue-500">
+                    Sign Up
+                </button>
+
+                <div class="pass pt-6">
+                    <a href="./login.html" class="pl-2 text-blue-500 hover:underline">Already a member? Log in</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+    <script>
+        function signup() {
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value.trim();
+
+            if (!name || !email || !password) {
+                alert("Please fill all fields");
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+
+            const exists = users.find(u => u.email === email);
+            if (exists) {
+                alert("This email is already registered!");
+                return;
+            }
+
+            const newUser = {
+                id: Date.now(),
+                name,
+                email,
+                password
+            };
+
+            users.push(newUser);
+            localStorage.setItem("users", JSON.stringify(users));
+
+            alert("Account created successfully!");
+            window.location.href = "login.html";
+        }
+    </script>
+
+</body>
+</html>
